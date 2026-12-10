@@ -7689,7 +7689,7 @@ matchMedia('(max-width:600px)').addEventListener?.('change',()=>{if(S.mod==='ho'
 document.addEventListener('click',e=>{if(S.mod!=='ho'||!e.target.closest||!e.target.closest('#helpbtn'))return;
   e.stopImmediatePropagation();e.preventDefault();openModule('ln');setTimeout(()=>{if(typeof helpSet==='function')helpSet(true);},250);},true);
 
-const AP_VERSION='1.40.5';
+const AP_VERSION='1.40.6';
 const AP_MIT_BODY="Permission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.";
 const AP_SMP="MuseScore General / MS Basic\nFluidR3 (original version) by Frank Wen Copyright (c) 2000-02, 2008\nMono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17\nAdaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19\n\n"+AP_MIT_BODY;
 const AP_MIT="Copyright (c) 2009-2026 Paul Rosen and Gregory Dyke\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.";
@@ -8951,10 +8951,10 @@ const PE_SONGS=[
   {id:'menuet',lv:5,t:['Menuet en sol','Minuet in G','Minueto en sol'],o:'Christian Petzold, vers 1725',k:'G',m:'3/4',q:100,L:'1/8',
     tip:'Le fa est dièse (fa♯), même le fa aigu.',b:'d2 GA Bc | d2 G2 G2 | e2 cd ef | g2 G2 G2 | c2 dc BA | B2 cB AG | F2 GA BG | A6 | d2 GA Bc | d2 G2 G2 | e2 cd ef | g2 G2 G2 | c2 dc BA | B2 cB AG | A2 BA GF | G6 |]'},
   /* ---------- plusieurs voix (arrangements MusiDev, ou canons) ---------- */
-  {id:'clair2',lv:1,t:['Au clair de la lune, avec bourdon','Au clair de la lune, with drone','Au clair de la lune, con bordón'],o:'France, traditionnel · arr. MusiDev',k:'C',m:'4/4',q:90,
-    tip:'Le bourdon se joue avec deux baguettes, do et sol ensemble, sur un xylophone alto.',
+  {id:'clair2',lv:1,t:['Au clair de la lune, avec basse','Au clair de la lune, with bass','Au clair de la lune, con bajo'],o:'France, traditionnel · arr. MusiDev',k:'C',m:'4/4',q:90,
+    tip:'La basse se joue avec deux baguettes, do et sol ensemble, sur un xylophone alto ou basse.',
     v:[{n:'Mélodie',b:'C C C D | E2 D2 | C E D D | C4 | C C C D | E2 D2 | C E D D | C4 |]'},
-       {n:'Bourdon',b:'[CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 |]'}]},
+       {n:'Basse',b:'[CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 | [CG]4 |]'}]},
   {id:'twinkle2',lv:2,t:['Ah ! vous dirai-je, maman, à 2 voix','Twinkle, Twinkle, Little Star, 2 parts','Estrellita, a 2 voces'],o:'France, XVIIIe siècle · arr. MusiDev',k:'C',m:'4/4',q:92,
     v:[{n:'Mélodie',b:'C C G G | A A G2 | F F E E | D D C2 | G G F F | E E D2 | G G F F | E E D2 | C C G G | A A G2 | F F E E | D D C2 |]'},
        {n:'Harmonie',b:'E2 E2 | F2 E2 | C2 C2 | F2 E2 | E2 D2 | C2 G2 | E2 D2 | C2 G2 | E2 E2 | F2 E2 | C2 C2 | F2 E2 |]'}]},
@@ -8965,16 +8965,16 @@ const PE_SONGS=[
     v:[{n:'Mélodie',b:'A A B c | c B A G | F F G A | A3/2 G/ G2 | A A B c | c B A G | F F G A | G3/2 F/ F2 | G G A F | G A/B/ A F | G A/B/ A G | F G C2 | A A B c | c B A G | F F G A | G3/2 F/ F2 |]'},
        {n:'Harmonie',b:'F F G A | A G F E | C C E F | F3/2 E/ E2 | F F G A | A G F E | C C E F | E3/2 C/ C2 | E E F C | E F/G/ F C | E F/G/ F E | C E C2 | F F G A | A G F E | C C E F | E3/2 C/ C2 |]'}]},
   {id:'mary3',lv:2,t:['Marie avait un petit agneau, à 3 voix','Mary Had a Little Lamb, 3 parts','María tenía un corderito, a 3 voces'],o:'États-Unis, 1830 · arr. MusiDev',k:'C',m:'4/4',q:96,
-    tip:'Mélodie à la flûte ou au xylophone soprano, ostinato au glockenspiel, bourdon au xylophone alto.',
+    tip:'Mélodie à la flûte ou au xylophone soprano, ostinato au glockenspiel, basse au xylophone alto.',
     v:[{n:'Mélodie',b:'E D C D | E E E2 | D D D2 | E G G2 | E D C D | E E E E | D D E D | C4 |]'},
        {n:'Ostinato',b:'z G z G | z G z G | z G z G | z G z G | z G z G | z G z G | z G z G | z G G2 |]'},
-       {n:'Bourdon',b:'[CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]4 |]'}]},
+       {n:'Basse',b:'[CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]4 |]'}]},
   {id:'london4',lv:3,t:['Le pont de Londres, à 4 voix','London Bridge, 4 parts','El puente de Londres, a 4 voces'],o:'Angleterre, traditionnel · arr. MusiDev',k:'C',m:'4/4',q:96,
-    tip:'Mélodie, harmonie, ostinato rythmique sur sol (ti-ti ta) et bourdon do-sol.',
+    tip:'Mélodie, harmonie, ostinato rythmique sur sol (ti-ti ta) et basse do-sol.',
     v:[{n:'Mélodie',b:'G A G F | E F G2 | D E F2 | E F G2 | G A G F | E F G2 | D2 G2 | E2 C2 |]'},
        {n:'Harmonie',b:'E2 C2 | C2 E2 | G2 D2 | C2 E2 | E2 C2 | C2 E2 | G2 D2 | C4 |]'},
        {n:'Ostinato',b:'G/G/ G G/G/ G | G/G/ G G/G/ G | G/G/ G G/G/ G | G/G/ G G/G/ G | G/G/ G G/G/ G | G/G/ G G/G/ G | G/G/ G G/G/ G | G2 z2 |]'},
-       {n:'Bourdon',b:'[CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]4 |]'}]},
+       {n:'Basse',b:'[CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]2 [CG]2 | [CG]4 |]'}]},
   {id:'frere4',lv:3,t:['Frère Jacques, canon à 4 voix','Frère Jacques, 4-part round','Martinillo, canon a 4 voces'],o:'France, traditionnel',k:'G',m:'4/4',q:100,canon:true,
     tip:'Canon : chaque groupe commence 2 mesures après le précédent et joue la même mélodie.',
     v:PE_CANON('G A B G | G A B G | B c d2 | B c d2 | d/e/d/c/ B G | d/e/d/c/ B G | G D G2 | G D G2 |',4,8,'z4')},
