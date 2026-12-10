@@ -222,11 +222,12 @@ MOD.pe.fresh=function(){
   const hear=s.v?sel('pe_hear',[['all','Toutes les voix'],...s.v.map((v,i)=>[String(i),TL('Seulement : ','Only: ','Solo: ')+T(v.n)+(s.canon?'':` (${i+1})`)])],PE.hear,v=>{PE.hear=v;}):null;
   const rnd=()=>{const L=PE_SONGS.filter(x=>x.lv===s.lv&&!!x.v===!!s.v&&x.id!==s.id);if(L.length){PE.id=pick(L).id;PE.hear='all';redo();}};
   M.out=el('div',{class:'peout'});
-  const pdfB=btn('📄 PDF / Imprimer',async ev=>{await qzMakePdf(ev.currentTarget,M.out,pePdf,`MusiDev-${peTitle(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}.pdf`);});
+  const pdfB=btn('📄 PDF / Imprimer',async ev=>{const b=ev.currentTarget;setTimeout(()=>{try{M.out.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}},30);await qzMakePdf(b,M.out,pePdf,`MusiDev-${peTitle(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}.pdf`);try{M.out.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}});
   M.stand=el('div',{class:'pestaff'});
   const sub=peSub(s);
   M.root.replaceChildren(
     el('div',{class:'qzbtns pebar'},btn('▶ Écouter',()=>pePlay(false),'primary'),btn('● Jouer avec le métronome',()=>pePlay(true)),btn('Une autre pièce du même niveau',rnd),stopBtn(),pdfB,btn('⛶ Plein écran',()=>peFull(true))),
+    M.out,
     el('div',{class:'pectl'},
       el('label',{class:'qzfield pewide'},el('span',{class:'fl'},'Pièce'),songSel),
       el('label',{class:'qzfield'},el('span',{class:'fl'},'Noms dans les notes'),names),
@@ -236,7 +237,7 @@ MOD.pe.fresh=function(){
       el('label',{class:'qzfield'},el('span',{class:'fl'},'Tempo'),el('div',{class:'row2'},tr,tl)),
       el('label',{class:'pechk'},col,el('span',{},'Couleurs des notes (do rouge, ré orange, mi jaune…)'))),
     el('div',{class:'pehead'},el('h2',{},peTitle(s)),el('p',{class:'hint'},sub)),
-    M.stand,...(s.tip?[el('p',{class:'petip'},s.tip)]:[]),M.out,
+    M.stand,...(s.tip?[el('p',{class:'petip'},s.tip)]:[]),
     el('p',{class:'hint pefoot'},'Toutes les pièces tiennent entre le do grave (do4) et le la aigu (la5) : xylophone soprano ou alto, flûte à bec soprano, clarion. Les pièces en sol utilisent le fa♯, celles en fa le si♭. Touche une note pour l\'entendre.'));
   M.draw();
 };
