@@ -156,7 +156,64 @@ private let micBridgeJS = """
 })();
 """
 
+/// Fichiers créés par l'app (PDF des partitions, du questionnaire…) : la vue web d'iOS ne sait ni télécharger
+/// ni ouvrir un fichier « blob ». On intercepte « Télécharger », « Partager » et « Ouvrir pour imprimer »
+/// et on passe le fichier à l'app, qui ouvre la feuille de partage d'iOS (Imprimer, Fichiers, Courriel…) ou l'impression.
+private let fileBridgeJS = """
+(function(){
+  if(!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.filebridge))return;
+  function send(blob,name,act){var r=new FileReader();r.onload=function(){var s=String(r.result);
+    webkit.messageHandlers.filebridge.postMessage({name:name||'MusiDev.pdf',type:blob.type||'',act:act||'share',b64:s.slice(s.indexOf(',')+1)});};r.readAsDataURL(blob);}
+  function fromUrl(u,name,act){fetch(u).then(function(r){return r.blob();}).then(function(b){send(b,name,act);});}
+  navigator.canShare=function(d){return !!(d&&d.files&&d.files.length);};
+  var os=navigator.share?navigator.share.bind(navigator):null;
+  navigator.share=function(d){if(d&&d.files&&d.files.length){send(d.files[0],d.files[0].name,'share');return Promise.resolve();}
+    return os?os(d):Promise.reject(new Error('partage'));};
+  var names={};
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a)return;var h=a.href||'';
+    if(h.indexOf('blob:')===0||h.indexOf('data:')===0){e.preventDefault();e.stopPropagation();fromUrl(h,a.getAttribute('download'),'share');}},true);
+  var ou=URL.createObjectURL;URL.createObjectURL=function(b){var u=ou.call(URL,b);if(b&&b.name)names[u]=b.name;return u;};
+  var ow=window.open;window.open=function(u){if(typeof u==='string'&&u.indexOf('blob:')===0){
+    var a=document.querySelector('a[download][href="'+u+'"]');fromUrl(u,(a&&a.getAttribute('download'))||names[u]||'MusiDev.pdf','print');return {};}
+    return ow.apply(window,arguments);};
+})();
+"""
+
+/// Reçoit un fichier de la page : impression (PDF) ou feuille de partage du système.
+final class FileBridge: NSObject, WKScriptMessageHandler {
+    weak var host: UIViewController?
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let d = message.body as? [String: Any], let b64 = d["b64"] as? String,
+              let data = Data(base64Encoded: b64) else { return }
+        var name = (d["name"] as? String) ?? "MusiDev.pdf"
+        name = name.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+        if name.isEmpty { name = "MusiDev.pdf" }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do { try data.write(to: url, options: .atomic) } catch { return }
+        let act = (d["act"] as? String) ?? "share"
+        DispatchQueue.main.async { [weak self] in
+            guard let host = self?.host else { return }
+            if act == "print", url.pathExtension.lowercased() == "pdf", UIPrintInteractionController.isPrintingAvailable {
+                let p = UIPrintInteractionController.shared
+                let info = UIPrintInfo(dictionary: nil); info.jobName = name; info.outputType = .general
+                p.printInfo = info; p.printingItem = url
+                p.present(animated: true, completionHandler: nil)
+                return
+            }
+            let av = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            if let pop = av.popoverPresentationController {
+                pop.sourceView = host.view
+                pop.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.midY, width: 1, height: 1)
+                pop.permittedArrowDirections = []
+            }
+            (host.presentedViewController ?? host).present(av, animated: true)
+        }
+    }
+}
+
 final class WebViewController: UIViewController, WKUIDelegate, WKNavigationDelegate {
+    private let fileBridge = FileBridge()
     private let nativeMic = NativeMic()
     private var webView: WKWebView!
     private var latTimer: Timer?
@@ -173,10 +230,13 @@ final class WebViewController: UIViewController, WKUIDelegate, WKNavigationDeleg
         config.userContentController.addUserScript(WKUserScript(source: nativeFeelJS, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         config.userContentController.add(nativeMic, name: "micbridge")
         config.userContentController.addUserScript(WKUserScript(source: micBridgeJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        config.userContentController.add(fileBridge, name: "filebridge")
+        config.userContentController.addUserScript(WKUserScript(source: fileBridgeJS, injectionTime: .atDocumentStart, forMainFrameOnly: true))
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.uiDelegate = self
         nativeMic.webView = webView
+        fileBridge.host = self
         webView.navigationDelegate = self
         webView.isOpaque = false
         webView.backgroundColor = paper
