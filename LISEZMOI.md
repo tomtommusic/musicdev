@@ -12,7 +12,7 @@ Cette branche `sources` contient tout ce qui sert à le fabriquer. Point de sauv
    remplacer ces chemins par les nouveaux (`grep -rl scratchpad .` pour les trouver).
 3. Construire : `bash build.sh` → copie `index-before-quiz.html` dans `main/index.html`, puis applique dans l'ordre
    `quiz/integrate.py`, `method.py`, `tools/integrate_tools.py`, `features2.py` (accueil + accords de guitare), `unmute.py`, `micbleed.py`, `i18n/integrate_i18n.py`.
-4. Publier : augmenter `VERSION` dans `sw.js` (actuellement `musicdev-1.40.6`), commit, push sur `main`
+4. Publier : augmenter `VERSION` dans `sw.js` (actuellement `musicdev-1.40.7`), commit, push sur `main`
    (GitHub Pages se met à jour en ~30 s). Pousser aussi les sources modifiées sur cette branche.
 
 ## Repères
@@ -57,3 +57,4 @@ Cette branche `sources` contient tout ce qui sert à le fabriquer. Point de sauv
 - 1.40.4 : Pièces pour enfants : plein écran (écouter, métronome, tempo, défilement), têtes de notes à la hauteur de l'interligne, partition plus grande.
 - 1.40.5 : têtes de notes plus rondes (largeur = 1,3 × hauteur, texte ajusté).
 - 1.40.6 : « Bourdon » renommé « Basse » ; iOS/Mac : PDF partagés, enregistrés et imprimés par le système (pont natif dans ios/MusicDEV/App.swift).
+- 1.40.7 : titres des comptines sous leur nom connu dans chaque langue.
