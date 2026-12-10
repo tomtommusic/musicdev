@@ -111,7 +111,7 @@ final class NativeMic: NSObject, WKScriptMessageHandler {
         guard fmt.sampleRate > 0, fmt.channelCount > 0 else { fail("NotFoundError"); return }
         rate = fmt.sampleRate
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 2048, format: fmt) { [weak self] buf, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buf, _ in
             guard let self = self, let ch = buf.floatChannelData else { return }
             let n = Int(buf.frameLength)
             let b64 = Data(bytes: ch[0], count: n * MemoryLayout<Float>.size).base64EncodedString()
@@ -149,9 +149,12 @@ private let micBridgeJS = """
   AC.prototype.createMediaStreamSource=function(st){
     if(!st||!st.__native)return orig.call(this,st);
     var ctx=this,sp=ctx.createScriptProcessor(1024,1,1),z=ctx.createGain(),ra=NM.wa;z.gain.value=0;sp.connect(z);z.connect(ctx.destination);
-    sp.onaudioprocess=function(e){var out=e.outputBuffer.getChannelData(0),ratio=NM.sr/ctx.sampleRate;
-      if(NM.wa-ra>NM.sr*0.25||ra>NM.wa)ra=NM.wa-NM.sr*0.03;
-      for(var i=0;i<out.length;i++){if(ra+1>=NM.wa){out[i]=0;continue;}out[i]=R[Math.floor(ra)%L];ra+=ratio;}};
+    /* le son arrive par paquets irréguliers : on garde ~90 ms d'avance pour ne jamais lire dans le vide
+       (des trous de silence faisaient sauter l'accordeur), et on lit entre deux échantillons (interpolation) */
+    sp.onaudioprocess=function(e){var out=e.outputBuffer.getChannelData(0),ratio=NM.sr/ctx.sampleRate,lag=NM.sr*0.09;
+      if(NM.wa-ra>NM.sr*0.35||ra>NM.wa)ra=Math.max(0,NM.wa-lag);
+      if(NM.wa-ra<out.length*ratio+2){for(var j=0;j<out.length;j++)out[j]=0;return;}
+      for(var i=0;i<out.length;i++){var k=Math.floor(ra),t=ra-k,a=R[k%L],b=R[(k+1)%L];out[i]=a+(b-a)*t;ra+=ratio;}};
     return sp;};
 })();
 """
