@@ -142,10 +142,10 @@ function pePlay(withClick){
 
 /* ---------- PDF ---------- */
 /* une partition dessinée hors écran, coupée en images ligne par ligne (les pages se coupent entre deux lignes) */
-async function peRows(s,sc){
+async function peRows(s,sc,perF){
   const box=document.createElement('div');box.style.cssText=`position:fixed;left:-20000px;top:0;width:${PDF_CW}px;color:#000;background:#fff`;document.body.append(box);
   try{
-    const fit=PDF_CW/(sc*(s.v?118:108)),per=fit>=4?4:fit>=2?2:1;
+    const fit=PDF_CW/(sc*(s.v?118:108)),per=perF||(fit>=4?4:fit>=2?2:1);
     const r=peDraw(box,s,{width:PDF_CW,scale:sc,per,names:peNames(),color:PE.color,print:true});
     const svg=box.querySelector('svg');if(!r||!svg)throw new Error('partition');
     const sr=svg.getBoundingClientRect(),W=sr.width,H=sr.height;
@@ -161,16 +161,24 @@ async function peRows(s,sc){
   }finally{box.remove();}
 }
 const peSub=s=>[T(s.o),peLv(s.lv),s.v?(s.canon?TL(`Canon à ${s.v.length} voix`,`${s.v.length}-part round`,`Canon a ${s.v.length} voces`):TL(`${s.v.length} voix`,`${s.v.length} parts`,`${s.v.length} voces`)):''].filter(Boolean).join(' · ');
+/* la partition sur une seule page si possible : la taille choisie d'abord, puis 4 mesures par ligne en réduisant un peu */
+async function peFit(s,sc,room){
+  const tot=r=>r.reduce((a,b)=>a+b.h,0);
+  let r=await peRows(s,sc);if(tot(r)<=room)return r;
+  for(let k=Math.min(sc,1.75);k>=1;k-=.15){const q=await peRows(s,k,4);if(tot(q)<=room)return q;r=q;}
+  return r;
+}
 async function pePdf(){
   if(typeof pdfFonts==='function')await pdfFonts();
   const s=peSong(),sc=PE_SZ[PE.size].pdf,head=(t,sub)=>[blkText(t,{size:26,w:'700',fam:PFT,gap:2}),blkText(sub,{size:12,color:'#555',gap:14})];
   let blocks;
-  if(!s.v){blocks=[...head(peTitle(s),peSub(s)),...await peRows(s,sc)];if(s.tip)blocks.push(blkText(T(s.tip),{size:12,color:'#333',gap:4}));}
+  const room=PDF_H-PDF_MT-PDF_MB-80-(s.tip?34:0);
+  if(!s.v){blocks=[...head(peTitle(s),peSub(s)),...await peFit(s,sc,room)];if(s.tip)blocks.push(blkText(T(s.tip),{size:12,color:'#333',gap:4}));}
   else{
     /* conducteur (toutes les voix), puis chaque partie séparée en grosses notes, sur sa propre page */
     blocks=[...head(peTitle(s),peSub(s)),...await peRows(s,1.15)];if(s.tip)blocks.push(blkText(T(s.tip),{size:12,color:'#333',gap:4}));
     const parts=s.canon?[{n:TL('Mélodie du canon','Round melody','Melodía del canon'),b:s.v[0].b.replace(/(\|\s*z\d*\s*)+\|\]\s*$/,'|]')}]:s.v.map((v,i)=>({n:`${T(v.n)} (${TL('voix','part','voz')} ${i+1})`,b:v.b}));
-    for(const p of parts){blocks.push({pageBreak:true},...head(peTitle(s),p.n),...await peRows({k:s.k,m:s.m,L:s.L,b:p.b},sc));
+    for(const p of parts){blocks.push({pageBreak:true},...head(peTitle(s),p.n),...await peFit({k:s.k,m:s.m,L:s.L,b:p.b},sc,room));
       if(s.canon)blocks.push(blkText(T('Canon : chaque groupe commence 2 mesures après le précédent et joue la même mélodie.'),{size:12,color:'#333',gap:4}));}
   }
   return await pdfPages(blocks,{footer:'MusiDev · Pièces pour enfants'});
