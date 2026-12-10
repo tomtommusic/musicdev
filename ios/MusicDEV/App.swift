@@ -171,7 +171,7 @@ private let fileBridgeJS = """
     return os?os(d):Promise.reject(new Error('partage'));};
   var names={};
   document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[download]');if(!a)return;var h=a.href||'';
-    if(h.indexOf('blob:')===0||h.indexOf('data:')===0){e.preventDefault();e.stopPropagation();fromUrl(h,a.getAttribute('download'),'share');}},true);
+    if(h.indexOf('blob:')===0||h.indexOf('data:')===0){e.preventDefault();e.stopPropagation();fromUrl(h,a.getAttribute('download'),'save');}},true);
   var ou=URL.createObjectURL;URL.createObjectURL=function(b){var u=ou.call(URL,b);if(b&&b.name)names[u]=b.name;return u;};
   var ow=window.open;window.open=function(u){if(typeof u==='string'&&u.indexOf('blob:')===0){
     var a=document.querySelector('a[download][href="'+u+'"]');fromUrl(u,(a&&a.getAttribute('download'))||names[u]||'MusiDev.pdf','print');return {};}
@@ -179,7 +179,7 @@ private let fileBridgeJS = """
 })();
 """
 
-/// Reçoit un fichier de la page : impression (PDF) ou feuille de partage du système.
+/// Reçoit un fichier de la page : enregistrement (Fichiers, Finder), impression (PDF) ou feuille de partage du système.
 final class FileBridge: NSObject, WKScriptMessageHandler {
     weak var host: UIViewController?
 
@@ -199,6 +199,12 @@ final class FileBridge: NSObject, WKScriptMessageHandler {
                 let info = UIPrintInfo(dictionary: nil); info.jobName = name; info.outputType = .general
                 p.printInfo = info; p.printingItem = url
                 p.present(animated: true, completionHandler: nil)
+                return
+            }
+            if act == "save" {
+                // « Télécharger » : fenêtre « Enregistrer » du système (Fichiers sur iPhone, Finder sur Mac).
+                let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+                (host.presentedViewController ?? host).present(picker, animated: true)
                 return
             }
             let av = UIActivityViewController(activityItems: [url], applicationActivities: nil)
